@@ -1,6 +1,8 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: 'http://127.0.0.1:8000' })
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000';
+
+const api = axios.create({ baseURL: API_BASE })
 
 // Attach token to every request
 api.interceptors.request.use((config) => {
@@ -19,7 +21,7 @@ api.interceptors.response.use(
       const refresh = sessionStorage.getItem('refreshToken')
       if (refresh) {
         try {
-          const { data } = await axios.post('http://127.0.0.1:8000/auth/refresh',
+          const { data } = await axios.post(`${API_BASE}/auth/refresh`,
             { refresh_token: refresh })
           sessionStorage.setItem('token', data.access_token)
           original.headers.Authorization = `Bearer ${data.access_token}`
